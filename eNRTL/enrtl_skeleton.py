@@ -227,8 +227,9 @@ def charge_fractions_Y(X, z):
         Y_c = X_c / (sum of X over ALL cations)    for every cation c
         Y   = 0                                    for molecules
 
-    Example: species [water, Na+, K+, Cl-] with X = [0.9, 0.03, 0.02, 0.05]
-        Y = [0, 0.03/0.05, 0.02/0.05, 0.05/0.05] = [0, 0.6, 0.4, 1.0]
+    Example: species [water, Na+, K+, Cl-] with X = [0.91, 0.02, 0.02, 0.05]
+        Y = [0, 0.02/0.04, 0.02/0.04, 0.05/0.05] = [0, 0.5, 0.5, 1.0]
+        (cations are divided by the cation sum 0.04, the anion by the anion sum 0.05)
     Use species_types(z) to get the index arrays.
 
     Returns
