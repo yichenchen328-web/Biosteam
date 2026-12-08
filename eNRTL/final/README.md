@@ -19,7 +19,7 @@ final/
     temperature.py       temperature dependence of tau, water density (Kell)
     solvents.py          solvent data, mixed-solvent properties, Born term, molality conversion
     parameters.py        literature parameter sets
-    README.md            detailed notes (in Chinese)
+    README.md            detailed notes 
   examples/
     example_enrtl.py     three worked examples
 ```
