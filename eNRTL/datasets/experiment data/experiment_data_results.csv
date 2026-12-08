@@ -1,0 +1,15 @@
+system,data,quantity,model,experiment,deviation,unit,note,produced_by
+NaCl-H2O,"Hamer & Wu (1972) Table 16, 25 C","relative deviation of gamma_pm, range (6 points, 0.1-6 mol/kg)",,,+2.32 % (4 m) to -3.64 % (6 m),%,Chen & Song (2004) Table 2 parameters,compare_nacl_hamer_wu.py
+NaCl-H2O,"Hamer & Wu (1972) Table 16, 25 C",RMS relative deviation of gamma_pm,,,2.02,%,,compare_nacl_hamer_wu.py
+NaCl-H2O,"Hamer & Wu (1972) Table 16, 25 C",gamma_pm at 6 mol/kg (largest deviation),0.9501,0.986,-0.0359,-,near saturation (6.144 mol/kg),compare_nacl_hamer_wu.py
+A: KCl-water-methanol,"Malahias & Popovych (1982) Tables II, IV, 25 C","RMS deviation of ln gamma_pm (84 points, 0-90.2 wt% methanol)",,,0.088,ln gamma,"reference: infinite dilution in the same solvent; 100 wt% excluded (eq 7 does not reproduce Table IV)",validate_experimental.py part A
+A: KCl-water-methanol,"Malahias & Popovych (1982) Tables II, IV, 25 C",RMS relative deviation of gamma_pm (84 points),,,8.2,%,,validate_experimental.py part A
+A: KCl-water-methanol,"Malahias & Popovych (1982) Tables II, IV, 25 C",largest deviation of ln gamma_pm,,,-0.203,ln gamma,"70.3 wt% methanol, 0.373 mol/kg (saturation); -18.4 % in gamma_pm",validate_experimental.py part A
+A: KCl-water-methanol,"Malahias & Popovych (1982) Tables II, IV, 25 C",RMS deviation of ln gamma_pm in pure water (12 points),,,0.026,ln gamma,"Malahias' water data lie 0.9-4.4 % above Hamer & Wu (1972)",validate_experimental.py part A
+B: KCl-NaCl-H2O,"Stern & Anderson (1964) Table II, 25 C, X = 0.5",dG_mE deviation (4 points: 1-4.8 mol/kg),,,-2.6 to +5.2,cal/mol,"RMS 3.1 cal/mol; RT = 592.5 cal/mol; sign correct",validate_experimental.py part B
+B: LiCl-NaCl-H2O,"Stern & Anderson (1964) Table II, 25 C, X = 0.5",dG_mE (3 points: 2-6 mol/kg),-26 to -36,+6.1 to +6.8,-33 to -43,cal/mol,"RMS 38 cal/mol; wrong sign; all salt-salt parameters are zero",validate_experimental.py part B
+C: NaCl+KCl-H2O,"Holmes, Baes & Mesmer (1979) Table 1, 382.76 and 413.47 K",RMS deviation of osmotic coefficient (334 points),,,0.0132,-,"maximum 0.0302, mean -0.0099",validate_experimental.py part C
+C: NaCl+KCl-H2O,"Holmes, Baes & Mesmer (1979) Table 1, 382.76 and 413.47 K",RMS deviation of osmotic coefficient at KCl fraction y = 0.105,,,0.0025 / 0.0024,-,382.76 K / 413.47 K,validate_experimental.py part C
+C: NaCl+KCl-H2O,"Holmes, Baes & Mesmer (1979) Table 1, 382.76 and 413.47 K",RMS deviation of osmotic coefficient at KCl fraction y = 0.80,,,0.0216 / 0.016-0.017,-,"382.76 K / 413.47 K; KCl parameters fixed at 25 C values",validate_experimental.py part C
+E: NaCl-KCl-H2O (code check),"Bollas et al. (2008) Fig. 1 line A, 4 mol/kg, digitized",max |old formula - Fig. 1a (original eNRTL)|,,,0.0004,log10 gamma_pm,"not experimental data; 1 pixel = 0.0008",validate_experimental.py part E
+E: NaCl-KCl-H2O (code check),"Bollas et al. (2008) Fig. 1 line A, 4 mol/kg, digitized",max |current code - Fig. 1b (refined eNRTL)|,,,0.0006,log10 gamma_pm,Chen-Evans parameters; salt-salt tau = 0,validate_experimental.py part E

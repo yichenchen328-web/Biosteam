@@ -1,0 +1,22 @@
+# Malahias & Popovych (1982) J. Chem. Eng. Data 27, 105-109, doi:10.1021/je00028a001
+# Table II, journal p. 107 = PDF page 3. KCl in methanol-water, 25 C.
+# -log10(gamma_pm) = A1*I^0.5 + A2*I + A3*I^1.5  (eq 7, p. 107); I = ionic strength = m [mol/kg mixed solvent] for KCl
+# Reference state: infinite dilution in the SAME mixed solvent (molality scale).
+# Rows used: first line of each solvent (cell I; the paper says cell I was used exclusively for the nonaqueous media, p. 108).
+# Other lines of Table II kept below with used=0 so they can be checked too.
+wt_pct_MeOH,E0_V,A1,A2,A3,used,note
+0,0.00885,0.3498,-0.1578,0.02084,1,cell I
+0,0.0738,0.3115,-0.0996,,0,cell I with other K+ electrode (footnote b); no A3
+0,0.0737,0.3069,-0.1076,,0,no A3
+0,0.1185,0.3381,-0.1655,0.02903,0,cell II (footnote b)
+10.2,0.0218,0.4070,-0.2417,0.04846,1,
+20.6,0.0341,0.4197,-0.2465,0.05458,1,
+30.0,0.0617,0.6099,-0.4588,0.1305,1,
+40.3,0.0808,0.7405,-0.6542,0.2268,1,
+50.6,0.1038,0.8331,-0.7904,0.3132,1,
+60.3,0.1280,1.066,-1.2295,0.5957,1,
+70.3,0.1513,0.9764,-1.0828,0.6167,1,
+80.3,0.1807,1.252,-1.7751,1.294,1,first of two fits at 80.3 %
+80.3,0.1796,1.191,-1.5667,1.0392,0,second fit at 80.3 % (not explained in the table)
+90.2,0.2119,1.830,-4.499,5.778,1,
+100,0.2646,2.387,-7.460,0.1248,1,

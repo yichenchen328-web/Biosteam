@@ -1,0 +1,14 @@
+# NaCl in water, 25 C: molality-scale mean ionic activity coefficient gamma_pm (critically evaluated)
+# Source: W. J. Hamer and Y.-C. Wu, J. Phys. Chem. Ref. Data 1, 1047 (1972), Table 16
+#         "Osmotic and mean activity coefficients of NaCl", journal p. 1067 = PDF p. 22
+# Read by eye from a 200 dpi page image on 2026-12-06 (testing conversation); identical to
+# EXPERIMENT['NaCl'] in code/step1_enrtl/check_enrtl.py (line 342), which was read in the 2026-12-04 audit.
+# Table footer: sigma(gamma) = 4.90e-4 (standard deviation of the authors' fit). 6.144 m = saturated solution.
+# Marked screenshot: code/validation/audit/2026-12-06/pdf_pages/hamer_wu1972_table16_nacl_marked.png
+m,phi,gamma_pm
+0.1,0.933,0.779
+0.5,0.921,0.681
+1.0,0.936,0.657
+2.0,0.984,0.668
+4.0,1.116,0.783
+6.0,1.270,0.986

@@ -1,0 +1,26 @@
+# Bollas, Chen & Barton (2008) AIChE J. 54, 1608-1624, doi:10.1002/aic.11485.
+# Fig. 1, journal p. 1612 = PDF p. 5. NaCl-KCl-H2O, total molality 4, 25 C, Chen-Evans parameters
+# (tau_NaCl.H2O = -4.5916, tau_H2O.NaCl = 9.0234, tau_KCl.H2O = -4.1341, tau_H2O.KCl = 8.1354, alpha = 0.2;
+# figure caption and text on the same page). Line A = salt-salt tau 0. x' = m_KCl / (m_KCl + m_NaCl).
+# panel a = original eNRTL (charge fractions Y held constant), panel b = refined eNRTL (full derivative).
+# log10 gamma_pm (molality scale). Digitized from the embedded 780x304 bitmap by colour (blue = line A),
+# axes calibrated on the tick marks; 1 pixel = 0.0008. Script: data_extraction/digitize_bollas2008_fig1.py.
+# Empty = the curve is hidden there (lines meet at the pure-salt points; label "A" over the dashed line).
+# The x' = 0 trace-KCl value of panel a is a linear extrapolation of the dashed line from 0 < x' < 0.1.
+panel,salt,x,log10_gamma_pm
+a,NaCl,0.25,-0.1366
+a,NaCl,0.50,-0.1655
+a,NaCl,0.75,-0.1921
+a,NaCl,1.00,-0.2163
+a,KCl,0.00,-0.1433
+a,KCl,0.25,-0.1714
+a,KCl,0.50,-0.1969
+a,KCl,0.75,-0.2197
+b,NaCl,0.25,-0.1266
+b,NaCl,0.50,-0.1500
+b,NaCl,0.75,-0.1757
+b,NaCl,1.00,-0.2037
+b,KCl,0.00,-0.1935
+b,KCl,0.25,-0.2016
+b,KCl,0.50,-0.2124
+b,KCl,0.75,-0.2252

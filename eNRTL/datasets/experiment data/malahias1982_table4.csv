@@ -1,0 +1,14 @@
+# Malahias & Popovych (1982) J. Chem. Eng. Data 27, 105-109, Table IV, journal p. 108 = PDF page 4.
+# Solubility of KCl in methanol-water at 25 C (first value of each solvent; cell I) and gamma_pm at saturation (from eq 5).
+wt_pct_MeOH,m_satd,m_satd_SD,gamma_pm_satd
+0,4.79,0.02,0.591
+10.2,3.87,0.03,0.589
+20.6,2.87,0.02,0.542
+30.0,2.13,0.02,0.473
+40.3,1.51,0.02,0.460
+50.6,1.01,0.01,0.441
+60.3,0.646,0.007,0.427
+70.3,0.373,0.002,0.470
+80.3,0.211,0.001,0.472
+90.2,0.1168,0.0005,0.465
+100.0,0.0707,0.0006,0.454

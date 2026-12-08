@@ -1,0 +1,17 @@
+# Stern & Anderson (1964) J. Phys. Chem. 68, 2528-2533, doi:10.1021/j100791a023
+# Table II, journal p. 2533 = PDF page 6. Mixing at constant total molality m, solute mole fraction X = 0.50, 25 C.
+# dF_mE = excess Gibbs energy of mixing per mole of solute (eq 7, p. 2529 = PDF page 2), cal/mol.
+#   dF_mE values were calculated by the authors from isopiestic data (Robinson 1961 for KCl-NaCl;
+#   Robinson & Lim 1953 for LiCl-NaCl), not measured directly. dH_m is their calorimetric heat of mixing.
+# Empty cells are empty in the paper.
+system,m,dF_mE_cal_per_mol,dH_m_cal_per_mol,dS_mE_cal_per_mol_K
+KCl-NaCl,0.5,,-4.93,
+KCl-NaCl,1,-4.6,-9.62,-0.017
+KCl-NaCl,2,-9.3,-17.7,-0.028
+KCl-NaCl,3,-14,-25.1,-0.037
+KCl-NaCl,4.8,-22,-38.4,-0.053
+LiCl-NaCl,0.5,,10.8,
+LiCl-NaCl,1,,20.9,
+LiCl-NaCl,2,6.8,35.0,0.09
+LiCl-NaCl,3,6.1,43.3,0.12
+LiCl-NaCl,6,6.1,48.0,0.14
