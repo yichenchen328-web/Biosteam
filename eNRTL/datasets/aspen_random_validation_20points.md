@@ -6,7 +6,6 @@ Date: 2026-12-08
 
 This document records the complete test design and calculation method for comparing:
 
-- the local eNRTL model in `F:\Chem Eng\Yoel research\eNRTL\code\enrtl`;
 - Aspen Plus V14 ELECNRTL using the Chen & Song (2004) A-round parameters;
 - the experimental electrolyte activity coefficients of Malahias & Popovych (1982).
 
