@@ -1,111 +1,115 @@
-# enrtl package: user guide
+# `enrtl` — module and API reference
 
-Result of stage 4 (packaging, 2026-12-05). The functions written in steps 1–3 were copied into this package unchanged; the only new part is a single entry point, the `ENRTL` class. The old code and check scripts in the step folders are kept and were not modified.
+This folder is the Python package. For an overview, installation and a quick start, see [`../README.md`](../README.md). This page describes what is inside the package, the public interface, the conventions and the built-in data.
 
-## File structure
+## Modules
 
-```
-code\
-  enrtl\                   <- the package itself
-    __init__.py            public interface: ENRTL, parameters
-    core.py                local-composition term + long-range term (from step 1, including the Bollas correction)
-    temperature.py         temperature dependence of tau, water density (from step 2)
-    solvents.py            solvent data, mixed-solvent properties, Born term, concentration conversion (from step 3)
-    model.py               ENRTL class (new; it only calls the functions above in the right order)
-    parameters.py          literature parameter tables (Chen & Song 2004 Tables 1–3, Chen 1986 Table 1)
-  enrtl_tests\
-    test_equivalence.py    packaging check: the new package must give the same results as steps 1–3
-  examples\
-    example_enrtl.py       three usage examples
-```
+| Module | Content |
+|---|---|
+| `__init__.py` | Public interface: `ENRTL`, `split_parameters`, `parameters`, `SOLVENTS`, `BORN_RADIUS` |
+| `model.py` | `ENRTL` class — the single entry point. It checks the input and assembles the activity coefficient from the terms below |
+| `core.py` | Local-composition (NRTL) term with the full composition derivative of Bollas et al. (2008); Pitzer–Debye–Hückel long-range term; physical constants |
+| `temperature.py` | Temperature dependence of the binary parameters; liquid water density (Kell 1975) |
+| `solvents.py` | Pure-solvent data, mixed-solvent properties, Born term, conversion between molality and mole fraction, molality-scale mean ionic activity coefficient |
+| `parameters.py` | Literature parameter sets and `combine()` |
 
-## Input: four things
+Only `ENRTL` and the data in `parameters`, `SOLVENTS` and `BORN_RADIUS` are meant to be used directly. The functions in `core.py`, `temperature.py` and `solvents.py` are internal building blocks.
+
+## The `ENRTL` class
 
 ```python
-import sys; sys.path.insert(0, r'F:\Chem Eng\Yoel research\eNRTL\code')
-from enrtl import ENRTL, parameters as lit
-
-model = ENRTL(
-    solvents=['Water', 'Methanol'],                     # 1. solvents (molecules)
-    ions={'K+': 1, 'Cl-': -1},                          # 2. ions and charges
-    parameters=lit.combine(lit.WATER_METHANOL,          # 3. binary parameters
-                           lit.CHEN_SONG_2004_WATER,
-                           lit.CHEN_SONG_2004_METHANOL),
-    salts={'KCl': {'K+': 1, 'Cl-': 1}},                 # 4. which ions make up each salt (only needed for molality input)
-)
+ENRTL(solvents, ions, parameters=None, salts=None, born=True,
+      volume_rule='chen_song_2004', molality_rule='chen_song_2004',
+      reference_solvent='Water', alpha_default=0.2, warn_missing=True)
 ```
 
-**1. Solvents**: names must be in `solvents.SOLVENTS`; currently Water, Methanol and Ethanol. Water must be included, because the ionic reference state is "infinite dilution in water". To add a new solvent, add its molecular weight and the three dielectric-constant coefficients to `SOLVENTS`, and its density to `solvent_density`.
-
-**2. Ions**: a dict {name: signed charge}, e.g. `{'Na+': 1, 'SO4-2': -2}`. To use the Born term in a mixed solvent, every ion needs a radius in `BORN_RADIUS`; a single solvent does not need one.
-
-**3. Parameters**: one dict holding all binary pairs. The shape of the key sets the pair type:
-
-| Key | Type | Value |
+| Argument | Type | Meaning |
 |---|---|---|
-| `('Water', 'Methanol')` | molecule–molecule | (τ_12, τ_21, α), τ_12 = molecule 1 around molecule 2 |
-| `('Water', ('K+', 'Cl-'))` | molecule–salt, **cation first** | (τ_m,ca, τ_ca,m, α) |
-| `(('Na+', 'Cl-'), ('K+', 'Cl-'))` | salt–salt (must share a common ion) | (τ_12, τ_21, α) |
+| `solvents` | list of str | Molecular species; names from `SOLVENTS`. Must contain the reference solvent |
+| `ions` | dict {name: charge} | Ions with signed integer charges, e.g. `{'Na+': 1, 'SO4-2': -2}` |
+| `parameters` | dict | Binary parameters (format below) |
+| `salts` | dict {salt: {ion: stoichiometric number}} | Only needed for molality input, e.g. `{'KCl': {'K+': 1, 'Cl-': 1}}` |
+| `born` | bool | Add the Born term in mixed solvents |
+| `volume_rule` | `'chen_song_2004'` or `'ideal'` | Mixed-solvent density in the long-range term: Chen & Song (2004) Eq. 62, or ideal molar-volume mixing |
+| `molality_rule` | `'chen_song_2004'` or `'consistent'` | Conversion of the mean ionic activity coefficient to the molality scale in mixed solvents: Chen & Song (2004) Eq. 71, or the same plus ln(M_s/M_w), which keeps the molality scale consistent with the water reference state |
+| `reference_solvent` | str | Ions are referenced to infinite dilution in this solvent |
+| `alpha_default` | float | Non-randomness factor for pairs that are not given |
+| `warn_missing` | bool | Warn when a solvent–salt pair has no parameters |
 
-τ can be a number or temperature-dependent: `('ab', a, b)` means τ = a + b/T; `('cg', ΔG/Rθ, ΔH/Rθ, ΔCp/R)` is the Clarke–Glew form of Chen (1986) — copy the numbers straight from the paper's table.
-- Pairs that are not given get τ = 0, i.e. "no interaction information". A missing solvent–salt pair produces a warning.
-- Pairs in the parameter table that involve species not in this model are skipped automatically (listed in `model.unused_parameters`), so a whole literature table can be passed in directly.
-- Write your own fitted parameters as a dict in the same format and merge them with `lit.combine(literature_table, your_table)`; later tables overwrite earlier ones.
+Defaults follow Chen & Song (2004).
 
-**4. Salts**: `{'KCl': {'K+': 1, 'Cl-': 1}, 'Na2SO4': {'Na+': 2, 'SO4-2': 1}}`; the numbers are stoichiometric coefficients. The program checks electroneutrality.
+**Attributes:** `names` (species order: solvents, then ions, as given), `z` (charges in that order), `unused_parameters` (parameter keys that were skipped because they name species not in the model).
 
-## Calculation: two kinds of input
+**Methods:**
 
-**Option A: molality (most common for experimental data)**
+| Method | Input | Returns |
+|---|---|---|
+| `ln_gamma(x, T)` | true-species mole fractions `x` (order of `names`, sum 1, electroneutral); `T` in K | array of ln γ for every species |
+| `gamma(x, T)` | same | array of γ |
+| `x_from_molality(molalities, w_solvents=None)` | `{salt: m}` in mol per kg of salt-free mixed solvent; salt-free solvent mass fractions (dict or list; may be omitted for one solvent) | array `x` in the order of `names` |
+| `gamma_pm(molalities, T, w_solvents=None)` | as above, plus `T` | `{salt: γ±}`, molality scale. A salt with m = 0 gets its trace value |
 
-```python
-model.gamma_pm({'KCl': 1.0}, T=298.15, w_solvents={'Water': 0.6, 'Methanol': 0.4})
-# -> {'KCl': 1.8052...}
-```
-- Concentration unit: mol / kg of **mixed solvent** (salt-free);
-- `w_solvents`: salt-free solvent mass fractions. Can be omitted when there is only one solvent;
-- Returns the mean ionic activity coefficient of each salt (molality scale).
+## Conventions
 
-**Option B: mole fractions of the true species (the way BioSTEAM would call it later)**
+- **Reference states:** molecules — pure liquid (symmetric); ions — infinite dilution in the reference solvent, water by default (unsymmetric).
+- **Scales:** `ln_gamma` and `gamma` are on the mole-fraction scale for the true (dissociated) species; `gamma_pm` is on the molality scale.
+- **Units:** temperature in K; molality in mol per kg of salt-free mixed solvent; solvent fractions are salt-free mass fractions.
+- **Complete dissociation:** no ion pairing or speciation; salts are fully dissociated.
 
-```python
-x = model.x_from_molality({'KCl': 1.0}, {'Water': 0.6, 'Methanol': 0.4})   # or give x yourself
-gamma = model.gamma(x, T=298.15)        # activity coefficient of every species, in the order of model.names
-ln_gamma = model.ln_gamma(x, T=298.15)
-```
-- Order of `x` = `model.names` = solvents (in the given order) + ions (in the given order); it must sum to 1 and be electroneutral;
-- Molecules use the symmetric reference state (pure liquid), ions the unsymmetric reference state (infinite dilution in water), both on the mole-fraction scale.
+## Parameter format
 
-## Options (set when creating the model)
+One dict holds all binary pairs. The shape of the key sets the pair type:
 
-| Option | Default | Effect | Note |
-|---|---|---|---|
-| `born` | True | Adds the Born term in mixed solvents; for a single solvent it is zero anyway and is skipped | project decision D-2 |
-| `volume_rule` | `'chen_song_2004'` | Mixed-solvent density: paper Eq. 62; `'ideal'` = ideal molar-volume mixing (as in IDAES) | D-3, I-7 |
-| `molality_rule` | `'chen_song_2004'` | Conversion of γ± to the molality scale in mixed solvents: paper Eq. 71; `'consistent'` adds ln(M_s/M_W) | I-9 |
-| `reference_solvent` | `'Water'` | Solvent in which the ionic reference state is defined | |
-| `alpha_default` | 0.2 | α for pairs that are not given | |
-| `warn_missing` | True | Warn when a solvent–salt pair is missing | |
+| Key | Pair type | Value |
+|---|---|---|
+| `('Water', 'Methanol')` | molecule–molecule | `(tau_12, tau_21, alpha)`; tau_12 = molecule 1 around molecule 2 |
+| `('Water', ('K+', 'Cl-'))` | molecule–salt, cation first | `(tau_m_ca, tau_ca_m, alpha)` |
+| `(('Na+', 'Cl-'), ('K+', 'Cl-'))` | salt–salt; the salts must share one ion | `(tau_12, tau_21, alpha)` |
 
-All defaults follow the paper, so Chen & Song (2004) is reproduced.
+Each `tau` is a number or a temperature function:
 
-(D-x and I-x refer to entries in the author's project decision and issue logs.)
+- `('ab', a, b)`: tau = a + b/T
+- `('cg', dG/(R θ), dH/(R θ), dCp/R)`: Clarke–Glew form of Chen (1986), θ = 298.15 K
 
-## Differences from steps 1–3
+Missing pairs get tau = 0 (no interaction information); a missing solvent–salt pair gives a warning. Use `parameters.combine(set_1, set_2, ...)` to merge sets; later sets overwrite earlier keys.
 
-- Step 1 used a fixed water density of 0.997 g/cm³; the package uses Kell (1975) throughout, which gives 0.997045 at 25 °C. Therefore pure-water results at 25 °C differ from step 1 by about 2e-5 (relative) and agree exactly with steps 2 and 3.
-- The Born term is no longer computed for a single solvent (it was zero before as well), so ions without a Born radius, such as SO4²⁻, can be used in pure water.
-- Two new options, `volume_rule` and `molality_rule`; their defaults equal the previous behaviour.
+## Built-in data
 
-## Packaging check
+**Parameter sets** (`parameters.py`):
 
-Run `python enrtl_tests\test_equivalence.py` (or `python -m pytest enrtl_tests -q`) in the `code` folder; it should report 5/5:
-1. Mixed solvent, two salts, three temperatures: identical to step 3 (difference 0);
-2. Pure water, NaCl + Na2SO4, 0–100 °C: agrees with step 2 (difference < 1e-15);
-3. Pure water, 25 °C: differs from step 1 by 1.7e-5 (only from the water density);
-4. The three options behave correctly;
-5. Wrong input raises errors (unknown solvent, no water, anion written first, salt not electroneutral, x not electroneutral).
+| Name | Content | Source |
+|---|---|---|
+| `WATER_METHANOL` | water–methanol NRTL, tau = a + b/T, alpha 0.3 | Chen & Song (2004) Table 1 |
+| `CHEN_SONG_2004_WATER` | water–KCl, NaCl, LiCl, HCl at 25 °C, alpha 0.2 | Chen & Song (2004) Table 2 |
+| `CHEN_SONG_2004_METHANOL` | methanol–KCl, NaCl, LiCl, HCl at 25 °C (methanol as one molecule), alpha 0.2 | Chen & Song (2004) Table 3 |
+| `CHEN_1986_WATER` | water–NaCl and water–Na2SO4, Clarke–Glew temperature form, alpha 0.2 | Chen (1986) Table 1 |
 
-The output of `examples\example_enrtl.py` matches the expected values recorded in `interface.md` digit for digit (NaCl vs temperature 0.6308…0.6258; KCl in water–methanol 0.7690…14.6072).
+**Solvents** (`SOLVENTS`): Water, Methanol, Ethanol, each with its molecular weight and dielectric constant ε(T) = A + B(1/T − 1/C); the dielectric-constant coefficients are from Chen & Song (2004) Table 1. Densities: water from Kell (1975); methanol and ethanol from linear fits to handbook data (about 0.5 % between 0 and 60 °C).
 
-Note: `enrtl_tests\` and the step 1–3 folders are in the author's local development folder and are not included in this repository; the step code is in `../../archive/steps/` (older version, without the Bollas correction).
+**Born radii** (`BORN_RADIUS`, m): K⁺ 2.172e-10, Na⁺ 1.680e-10, Li⁺ 1.316e-10, H⁺ 1.316e-10, Cl⁻ 1.937e-10, from Chen & Song (2004) Table 1 (Rashin & Honig 1985).
+
+**Long-range term:** closest-approach parameter ρ = 14.9; constants in cgs units, as in Chen & Song (2004).
+
+## Input checks
+
+The constructor raises an error for: an unknown solvent; a missing reference solvent; an ion with charge 0; a parameter key with the wrong roles (for example the anion written first); a salt–salt pair without a common ion; a salt that is not electroneutral; missing Born radii when the Born term is needed. `ln_gamma` checks that `x` has the right length, sums to 1 and is electroneutral.
+
+## Behaviour to be aware of
+
+- The Born term is applied only when there is more than one solvent (it is zero for a single solvent), so ions without a Born radius, such as SO4²⁻, can be used in pure water.
+- The Kell water-density correlation is valid up to about 150 °C.
+- With several salts, the ionic activity coefficients use the full composition derivative (Bollas et al. 2008). Implementations that hold the ionic charge fractions constant, such as the original Chen & Song (2004) expressions, give different values for mixed electrolytes; for a single salt the results are identical.
+
+## Extending
+
+- **New solvent:** add its molecular weight and dielectric-constant coefficients to `SOLVENTS`, and a density expression to `solvent_density` in `solvents.py`.
+- **New ion in mixed solvents:** add its Born radius to `BORN_RADIUS`.
+- **New parameters:** write a dict in the format above and merge it with `combine()`; keep fitted parameters in a separate set so that literature values stay unchanged.
+
+## References
+
+- C.-C. Chen, Y. Song, AIChE J. 50 (2004) 1928–1941.
+- C.-C. Chen, Fluid Phase Equilib. 27 (1986) 457–474.
+- G. M. Bollas, C.-C. Chen, P. I. Barton, AIChE J. 54 (2008) 1608–1624.
+- G. S. Kell, J. Chem. Eng. Data 20 (1975) 97–105.
+- A. A. Rashin, B. Honig, J. Phys. Chem. 89 (1985) 5588–5593.
