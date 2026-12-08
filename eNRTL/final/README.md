@@ -19,7 +19,7 @@ final/
     temperature.py       temperature dependence of tau, water density (Kell)
     solvents.py          solvent data, mixed-solvent properties, Born term, molality conversion
     parameters.py        literature parameter sets
-    README.md            detailed notes 
+    README.md            module and API reference
   examples/
     example_enrtl.py     three worked examples
 ```
@@ -147,7 +147,7 @@ All defaults follow Chen & Song (2004), so the paper's results are reproduced.
 
 ## Validation summary
 
-- Checked against the step-by-step development code (identical results) and against IDAES (single salt in water: identical local term).
+- Checked against the earlier development versions of the code (identical results) and against IDAES (single salt in water: identical local term).
 - Same inputs give the same results as Aspen Plus ELECNRTL (KCl in water and in water–methanol, 25 °C). The remaining small differences come from input properties such as the dielectric constant of water. See `../datasets/aspen_random_validation_20points.md`.
 - Differences from experimental data come from the model and the literature parameters, not from the implementation.
 
