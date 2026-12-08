@@ -75,7 +75,7 @@ Missing pairs get tau = 0 (no interaction information); a missing solvent–salt
 
 ## Built-in data
 
-**Parameter sets** (`parameters.py`):
+**Parameter sets** (`parameters.py`): `parameters.py` works as a parameter database. Besides the literature sets listed below, users can add their own sets to this file (for example parameters fitted to their own data) in the same format, and use them together with the literature sets through `combine()`.
 
 | Name | Content | Source |
 |---|---|---|
