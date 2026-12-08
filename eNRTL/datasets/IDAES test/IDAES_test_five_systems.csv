@@ -1,0 +1,18 @@
+test,system,quantity,enrtl,IDAES,experiment,difference,unit,note,produced_by
+1,NaCl-H2O,"max |enrtl - IDAES|, local-composition (NRTL) term",,,,0,ln gamma,"NaCl 0.1, 1, 3, 6 mol/kg; all 12 values identical",compare_idaes.py part 1
+1,NaCl-H2O,"max |enrtl - IDAES|, long-range (PDH) term",,,,9.4e-05,ln gamma,ions at 6 mol/kg,compare_idaes.py part 1
+2,NaCl+KCl-H2O,"max |enrtl - IDAES|, local term, code before Bollas correction",,,,0.023,ln gamma,"NaCl+KCl = 0.5+0.5, 1+1, 3+1, 0.5+3 mol/kg",compare_idaes.py part 2
+2,NaCl+KCl-H2O,"max |enrtl - IDAES|, local term, current code (Bollas 2008)",,,,0.16,ln gamma,expected: IDAES keeps the charge fractions Y constant,compare_idaes.py part 2b
+2,NaCl+KCl-H2O,"max |enrtl - IDAES|, long-range (PDH) term",,,,8.8e-05,ln gamma,,compare_idaes.py parts 2 and 2b
+2,NaCl+KCl-H2O,"RMS deviation from Robinson (1961), trace KCl, m = 1-4",0.0089,0.0449,,,log10 gamma_pm,"Chen & Song 2004 Table 2 parameters; Robinson Table V, p. 667",robinson1961_idaes_vs_enrtl.py
+2,NaCl+KCl-H2O,"RMS deviation from Robinson (1961), trace NaCl, m = 1-4",0.0057,0.0129,,,log10 gamma_pm,,robinson1961_idaes_vs_enrtl.py
+2,NaCl+KCl-H2O,"max absolute deviation from Robinson (1961), trace KCl",0.0139,0.0657,,,log10 gamma_pm,at 4 mol/kg,robinson1961_idaes_vs_enrtl.py
+2,NaCl+KCl-H2O,"max absolute deviation from Robinson (1961), trace NaCl",0.0080,0.0166,,,log10 gamma_pm,"enrtl at 2 mol/kg, IDAES at 3 mol/kg",robinson1961_idaes_vs_enrtl.py
+3,KCl-water-methanol,"max |enrtl - IDAES|, local-composition (NRTL) term",,,,1.4e-15,ln gamma,"w_MeOH 0.2, 0.5, 0.8; KCl 0.05, 0.5 mol/kg; mixed-solvent reference, no Born term",compare_idaes.py part 3
+3,KCl-water-methanol,"max |enrtl - IDAES|, long-range (PDH) term",,,,0.012,ln gamma,"solvent molar-volume rule differs (enrtl 1/d = sum x/d as in the paper; IDAES ideal molar volumes)",compare_idaes.py part 3
+4,Na2SO4-H2O,"ln gamma_pm, stoichiometric weighting (2 Na + 1 SO4)/3",-1.56125,-1.56142,,1.7e-04,ln gamma,"1 mol/kg; Chen 1986 Table 1 values at 25 C; enrtl with the same inputs (eps 78.52, d 0.997)",compare_idaes.py part 4
+4,Na2SO4-H2O,ln gamma_pm returned by IDAES Liq_log_gamma_appr,,-2.31901,,,ln gamma,IDAES weights by |z|: (1 Na + 2 SO4)/3,compare_idaes.py part 4
+4,Na2SO4-H2O,gamma_pm (molality scale) vs Goldberg (1981),0.1991,,0.2040,-2.4 %,-,"Goldberg, J. Phys. Chem. Ref. Data 10, 671, p. 695; enrtl package default",enrtl package
+5,NaCl+KCl-H2O,"Gibbs-Duhem residual, NaCl (sum ln gamma - derivative)",0.00000,-0.03853,,,ln gamma,"NaCl 1 m + KCl 1 m; code before Bollas correction: -0.03772",compare_idaes.py part 5b
+5,NaCl+KCl-H2O,"Gibbs-Duhem residual, KCl",0.00000,+0.03853,,,ln gamma,code before Bollas correction: +0.03772,compare_idaes.py part 5b
+5,NaCl+KCl-H2O,"control: max |difference| with KCl lowered to 1e-6 mol/kg",,,,6e-08,ln gamma,enrtl side with Y held constant (as IDAES),compare_idaes.py part 5a
